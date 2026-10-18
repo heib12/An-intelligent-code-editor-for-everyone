@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محرر الأكواد الذكي للجميع</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #0f172a; color: #f8fafc; padding: 1rem; }
+        .header { text-align: center; margin-bottom: 1rem; }
+        .header h1 { color: #38bdf8; font-size: 1.5rem; }
+        .header p { color: #94a3b8; font-size: 0.85rem; margin-top: 0.3rem; }
+        
+        .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; height: calc(100vh - 280px); min-height: 380px; }
+        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; height: auto; } }
+        
+        .editor-container, .preview-container { background: #1e293b; border: 1px solid #334155; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+        .panel-title { background: #334155; padding: 8px 15px; font-weight: bold; font-size: 0.85rem; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
+        
+        textarea { flex: 1; width: 100%; height: 100%; background: #0f172a; color: #38bdf8; border: none; padding: 1rem; font-family: 'Courier New', Courier, monospace; font-size: 0.95rem; outline: none; resize: none; direction: ltr; }
+        iframe { flex: 1; width: 100%; height: 100%; border: none; background: white; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+        
+        .controls { margin-top: 1rem; display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { flex: 1; padding: 12px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 0.9rem; text-align: center; }
+        .btn-ai { background: #0284c7; color: white; }
+        .btn-ai:hover { background: #0369a1; }
+        .btn-ai:disabled { background: #475569; cursor: not-allowed; }
+        .btn-template { background: #334155; color: #f8fafc; }
+        .btn-template:hover { background: #475569; }
+        
+        .ai-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 12px; padding: 1rem; margin-top: 1rem; display: none; line-height: 1.6; font-size: 0.95rem; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>💻 محرر الأكواد الذكي (لجميع الأعمار)</h1>
+        <p>اكتب أو اختر كوداً لشرحه ومينته المباشرة فوراً</p>
+    </div>
+
+    <div class="main-grid">
+        <div class="editor-container">
+            <div class="panel-title">
+                <span>📝 منطقة كتابة الكود</span>
+            </div>
+            <input type="text" id="apiKey" placeholder="ألصق مفتاح Gemini API هنا (AIzaSy...)" style="background:#0f172a; color:#fff; border:none; border-bottom:1px solid #334155; padding:8px 12px; outline:none; font-size:0.85rem; text-align:left; direction:ltr;">
+            <textarea id="codeEditor" oninput="runCode()" placeholder="اكتب الكود هنا..."></textarea>
+        </div>
+        
+        <div class="preview-container">
+            <div class="panel-title">🎨 النتيجة المباشرة</div>
+            <iframe id="previewFrame"></iframe>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn btn-template" onclick="loadTemplate('button')">🎈 زر تفاعلي</button>
+        <button class="btn btn-template" onclick="loadTemplate('card')">🃏 بطاقة شخصية</button>
+        <button class="btn btn-template" onclick="loadTemplate('game')">🎮 نص متحرك</button>
+        <button id="aiBtn" class="btn btn-ai" onclick="explainCodeWithAI()">🤖 اشرح لي الكود بالذكاء الاصطناعي ✨</button>
+    </div>
+
+    <div id="aiExplanation" class="ai-box"></div>
+
+    <script>
+        function runCode() {
+            const code = document.getElementById('codeEditor').value;
+            const iframe = document.getElementById('previewFrame');
+            iframe.srcdoc = code;
+        }
+
+        function loadTemplate(type) {
+            const editor = document.getElementById('codeEditor');
+            if (type === 'button') {
+                editor.value = `<div style="text-align: center; margin-top: 50px;">\n  <button onclick="alert('أهلاً بك! 🎉')" style="padding: 15px 30px; font-size: 18px; background: #0284c7; color: white; border: none; border-radius: 10px; cursor: pointer;">\n    اضغط هنا يابطل ✨\n  </button>\n</div>`;
+            } else if (type === 'card') {
+                editor.value = `<div style="max-width: 220px; margin: 30px auto; padding: 20px; border-radius: 12px; background: #f0fdf4; border: 2px solid #22c55e; text-align: center; font-family: sans-serif;">\n  <h2 style="color: #15803d; margin: 0;">صالح الهيب</h2>\n  <p style="color: #166534;">مبرمج ومبدع 🚀</p>\n</div>`;
+            } else if (type === 'game') {
+                editor.value = `<div style="text-align: center; margin-top: 40px; font-family: sans-serif;">\n  <h1 style="color: #e11d48; animation: bounce 1s infinite alternate;">البرمجة متعة وسهلة! 🎈</h1>\n  <style>\n    @keyframes bounce {\n      from { transform: translateY(0); }\n      to { transform: translateY(-15px); }\n    }\n  </style>\n</div>`;
+            }
+            runCode();
+        }
+
+        async function explainCodeWithAI() {
+            const apiKeyInput = document.getElementById('apiKey');
+            const codeInput = document.getElementById('codeEditor');
+            const aiBtn = document.getElementById('aiBtn');
+            const aiBox = document.getElementById('aiExplanation');
+
+            const apiKey = apiKeyInput.value.trim();
+            const code = codeInput.value.trim();
+
+            if (!apiKey) {
+                alert('يرجى إلصاق مفتاح Gemini API في المربع المخصص أولاً');
+                apiKeyInput.focus();
+                return;
+            }
+
+            if (!code) {
+                alert('يرجى كتابة كود أو اختيار أحد القوالب أولاً');
+                return;
+            }
+
+            aiBtn.disabled = true;
+            aiBtn.innerText = '⏳ جاري الاتصال والشرح...';
+            aiBox.style.display = 'block';
+            aiBox.innerText = '⏳ جاري تحليل الكود عبر Gemini AI...';
+
+            const promptText = `أنت معلّم برمجة متميز للأطفال والمبتدئين. اشرح الكود التالي بأسلوب مبسط جداً وممتع يفهمه الطفل البالغ من العمر 8 سنوات بسهولة:\n\n${code}`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.candidates && data.candidates[0].content.parts[0].text) {
+                    aiBox.innerText = data.candidates[0].content.parts[0].text;
+                } else {
+                    const errMsg = data.error ? data.error.message : 'تأكد من صحة المفتاح';
+                    aiBox.innerText = '❌ حدث خطأ: ' + errMsg;
+                }
+            } catch (error) {
+                aiBox.innerText = '❌ تعذر الاتصال بالشبكة: ' + error.message;
+            } finally {
+                aiBtn.disabled = false;
+                aiBtn.innerText = '🤖 اشرح لي الكود بالذكاء الاصطناعي ✨';
+            }
+        }
+
+        loadTemplate('button');
+    </script>
+</body>
+</html>
